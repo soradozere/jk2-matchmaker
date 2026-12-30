@@ -243,7 +243,7 @@ async def commands_help(ctx, queue: str = None):
 			)
 		), inline=False)
 		embed.add_field(name="🏆 Monthly awards", value=" · ".join(
-			f"`{p}{c}`" for c in ("potm", "rivals", "duos", "wrapped")
+			f"`{p}{c}`" for c in ("potm", "rivals", "duos", "wrapped", "2026")
 		), inline=False)
 	else:
 		embed.add_field(name="Stats & ranks", value="\n".join([

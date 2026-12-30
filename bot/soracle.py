@@ -230,6 +230,14 @@ async def fetch_monthly_report(year=None, month=None):
 	return data
 
 
+async def fetch_year_2026():
+	""" Community bests for 2026: dict(matches, players, leaders=[{label, name, value}]). """
+	status, data = await _request('GET', "/api/bot/2026")
+	if status != 200 or data is None:
+		raise SoracleError(f"The stats site returned an unexpected response (HTTP {status}).")
+	return data
+
+
 async def fetch_monthly_aggregates(year=None, month=None):
 	""" Per-player summed stats for a month (default current): dict(month, matchCount, players=[...]). """
 	status, data = await _request('GET', "/api/bot/monthly-aggregates" + _month_qs(year, month))

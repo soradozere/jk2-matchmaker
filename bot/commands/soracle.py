@@ -3,7 +3,7 @@ __all__ = [
 	'kills_leaderboard', 'deaths_leaderboard', 'caps_leaderboard', 'potm', 'rivals',
 	'grabs_leaderboard', 'bc_leaderboard', 'flaghold_leaderboard', 'returns_leaderboard',
 	'streaks_leaderboard', 'doom_leaderboard', 'redblue', 'nemesis', 'friend', 'curse', 'duos', 'wrapped', 'last_game_soracle',
-	'balance_options', 'achievements', 'impact_leaderboard'
+	'balance_options', 'achievements', 'impact_leaderboard', 'year_2026'
 ]
 
 import re
@@ -296,6 +296,19 @@ async def duos(ctx):
 
 async def wrapped(ctx):
 	await bot.wrapped.show(ctx)
+
+
+async def year_2026(ctx):
+	try:
+		data = await soracle.fetch_year_2026()
+	except bot.soracle.SoracleError as e:
+		raise bot.Exc.NotFoundError(str(e))
+	lines = [f"**{x['label']}** — {x['name']} · **{x['value']}**" for x in data.get('leaders') or []]
+	lines.append(f"\n[Watch the full Wrapped]({SITE_URL}/wrapped) · your own is on your profile.")
+	embed = Embed(title="Soracle 2026 — the year's best", colour=Colour(0x50e3c2), url=f"{SITE_URL}/wrapped")
+	embed.description = "\n".join(lines)
+	embed.set_footer(text=f"{data.get('matches')} matches · {data.get('players')} players")
+	await ctx.reply(embed=embed)
 
 
 async def streaks_leaderboard(ctx):

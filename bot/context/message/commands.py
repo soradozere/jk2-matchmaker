@@ -510,6 +510,11 @@ async def _wrapped(ctx: MessageContext, args: str = None):
 	await bot.commands.wrapped(ctx)
 
 
+@soracle_command('2026')
+async def _year_2026(ctx: MessageContext, args: str = None):
+	await bot.commands.year_2026(ctx)
+
+
 @soracle_command('tier')
 async def _soracle(ctx: MessageContext, args: str = None):
 	if not args:
