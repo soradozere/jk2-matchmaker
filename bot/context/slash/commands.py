@@ -761,10 +761,11 @@ async def _wrapped(
 ): await run_slash(bot.commands.wrapped, interaction=interaction)
 
 
-@soracle_slash(name='2026', description="The best stats of 2026.", **guild_kwargs)
+@soracle_slash(name='2026', description="Your 2026 Wrapped, or another player's.", **guild_kwargs)
 async def _year_2026(
 		interaction: Interaction,
-): await run_slash(bot.commands.year_2026, interaction=interaction)
+		player: Member = SlashOption(required=False, verify=False),
+): await run_slash(bot.commands.year_2026, interaction=interaction, player=player)
 
 
 @soracle_slash(name='tier', description='Show a player\'s profile (tier and roles).', **guild_kwargs)

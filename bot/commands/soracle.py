@@ -298,16 +298,46 @@ async def wrapped(ctx):
 	await bot.wrapped.show(ctx)
 
 
-async def year_2026(ctx):
+async def year_2026(ctx, player: Member = None):
+	target = ctx.author if not player else await ctx.get_member(player)
+	if not target:
+		raise bot.Exc.SyntaxError(ctx.qc.gt("Specified user not found."))
+
 	try:
-		data = await soracle.fetch_year_2026()
+		data = await soracle.fetch_year_2026(target.id)
 	except bot.soracle.SoracleError as e:
 		raise bot.Exc.NotFoundError(str(e))
-	lines = [f"**{x['label']}** — {x['name']} · **{x['value']}**" for x in data.get('leaders') or []]
-	lines.append(f"\n[Watch the full Wrapped]({SITE_URL}/wrapped) · your own is on your profile.")
-	embed = Embed(title="Soracle 2026 — the year's best", colour=Colour(0x50e3c2), url=f"{SITE_URL}/wrapped")
+	if data is None:
+		raise bot.Exc.NotFoundError(UNLINKED.format(name=get_nick(target), url=SITE_URL))
+	if not data:
+		raise bot.Exc.NotFoundError(f"No 2026 matches for {get_nick(target)}.")
+
+	def _place(r):
+		return f" (#{r['rank']} of {r['of']})" if r and r.get('rank') else ""
+
+	lines = [
+		f"**Matches** — {data['played']}{_place(data.get('attendance'))}",
+		f"**Record** — {data['wins']}–{data['losses']} · {round(data['wins'] * 100 / data['played'])}% wins",
+	]
+	stats = data.get('stats')
+	if stats:
+		for t in stats['totals']:
+			if t['label'] in ('Captures', 'Returns', 'Kills'):
+				lines.append(f"**{t['label']}** — {t['value']:,}{_place(t)}")
+		if stats.get('kd') is not None:
+			lines.append(f"**K/D** — {stats['kd']}")
+		if sig := stats.get('signature'):
+			lines.append(f"**Signature move** — {sig['label']}: {sig['count']:,}{_place(sig)}")
+	if duo := data.get('duo'):
+		lines.append(f"**Best duo** — {duo['name']}, won {duo['wins']} of {duo['played']}")
+	for key, label in (('victim', 'Favourite victim'), ('nemesis', 'Nemesis')):
+		if r := data.get(key):
+			lines.append(f"**{label}** — {r['name']} ({r['mine']:,}–{r['theirs']:,})")
+
+	url = f"{SITE_URL}/player/{quote(data['slug'])}/wrapped"
+	lines.append(f"\n[Full Wrapped]({url})")
+	embed = Embed(title=f"{data['name']} — 2026 Wrapped", colour=Colour(0x50e3c2), url=url)
 	embed.description = "\n".join(lines)
-	embed.set_footer(text=f"{data.get('matches')} matches · {data.get('players')} players")
 	await ctx.reply(embed=embed)
 
 

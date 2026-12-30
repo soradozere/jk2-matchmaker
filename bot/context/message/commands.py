@@ -512,7 +512,12 @@ async def _wrapped(ctx: MessageContext, args: str = None):
 
 @soracle_command('2026')
 async def _year_2026(ctx: MessageContext, args: str = None):
-	await bot.commands.year_2026(ctx)
+	if not args:
+		await bot.commands.year_2026(ctx)
+		return
+	if (member := await ctx.get_member(args)) is None:
+		raise bot.Exc.SyntaxError(ctx.qc.gt("Specified user not found."))
+	await bot.commands.year_2026(ctx, player=member)
 
 
 @soracle_command('tier')

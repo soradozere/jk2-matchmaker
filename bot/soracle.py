@@ -230,9 +230,14 @@ async def fetch_monthly_report(year=None, month=None):
 	return data
 
 
-async def fetch_year_2026():
-	""" Community bests for 2026: dict(matches, players, leaders=[{label, name, value}]). """
-	status, data = await _request('GET', "/api/bot/2026")
+async def fetch_year_2026(discord_id):
+	""" One player's 2026 Wrapped. None if unlinked; {} if they didn't play in 2026. """
+	status, data = await _request('GET', f"/api/bot/2026?discordId={quote(str(discord_id))}")
+	error = (data or {}).get('error')
+	if status == 404 and error == 'unlinked':
+		return None
+	if status == 404 and error == 'no_year':
+		return {}
 	if status != 200 or data is None:
 		raise SoracleError(f"The stats site returned an unexpected response (HTTP {status}).")
 	return data
